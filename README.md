@@ -109,7 +109,8 @@ own:
 
 1. Open **System settings → Installation settings**, section **HTTPS certificate**.
 2. Choose the **certificate** (PEM: the server certificate first, then any intermediate) and its **private key** (without
-   a password), then **Upload the certificate**. It is in use within seconds; nothing restarts.
+   a password), then **Upload the certificate**. It is in use within seconds; nothing restarts. If the browser still
+   gets the old one after a minute, run `docker compose restart proxy`.
 3. Open the page at its `https://` address. If you get no warning there, switch on **HTTPS only** and
    **Secure session cookie** in the section **HTTPS and the proxy**.
 
@@ -219,6 +220,7 @@ Start with `docker compose ps` and `docker compose logs app --tail 50`.
 | `port is already allocated` or `address already in use` | Another program uses 3000 or 443. Put `APP_PORT=3100` or `HTTPS_PORT=8443` in `.env`, then `docker compose up -d` |
 | `http://` works, `https://` does not answer, or `proxy` says `Restarting` | `docker compose logs proxy` says why |
 | The browser warns about the certificate | Normal until you [upload your own](#https) |
+| The old certificate is still served a minute after the upload | `docker compose restart proxy` |
 | Nobody can sign in, or the page is refused, after changing an HTTPS or proxy setting | On the server: `docker compose exec app node cli/settings.mjs reset https-only cookie-secure own-proxy`, then open `http://<server>:3000` |
 | "Someone else is setting up this installation" and it is not you | `docker compose restart app`, then find out who can reach the server before you go on |
 | LDAP: untrusted CA or incomplete chain | Add your root and intermediate CA under **Trusted CAs** |
