@@ -23,6 +23,10 @@ The interface is in English and Turkish.
 You need a server with [Docker Engine](https://docs.docker.com/engine/install/) and Docker Compose v2.20 or newer, and
 the ports 3000 and 443 free. There is no separate database to set up.
 
+> **Can your server be reached from the internet?** Then do [this](#first-start-on-a-server-others-can-reach) first. A new
+> installation has no account yet, and whoever opens it first becomes the administrator. A `ufw` firewall does not help:
+> Docker's ports bypass it.
+
 **1. Download and start**
 
 ```bash
@@ -45,10 +49,6 @@ Within a minute `app` should say `healthy` and `proxy` should say `Up`. If `prox
 Open `http://<server>:3000`, choose **New installation** and pick a username and a password. There is no default
 password. The page opens in English; the button at the top switches to Turkish.
 
-> **Do this before others can reach the server.** Until it is done, whoever opens the page first becomes the
-> administrator. To be safe, start with the ports open to the server itself only; see
-> [First start on a shared network](#first-start-on-a-shared-network).
-
 **4. Set a backup password**
 
 Go to **System settings → Backups → Set the backup password**, then **Switch scheduled backups on**. Keep that password
@@ -59,23 +59,28 @@ somewhere outside DFZ Pass. [Why this matters](#backup)
 The dashboard's **Getting started** card leads you through it: create a project, add or import servers, add members. The
 [user guide](docs/USER-GUIDE.md) continues from there.
 
-### First start on a shared network
+### First start on a server others can reach
 
-Create a file named `.env` next to `docker-compose.yml` before step 1's `docker compose up -d`:
+Set it up while only the server itself can open the page, then open it to others. After `cd dfz-pass`, and before
+`docker compose up -d`, create a file named `.env` with these two lines:
 
 ```bash
 APP_PORT=127.0.0.1:3000
 HTTPS_PORT=127.0.0.1:443
 ```
 
-Now only the server itself can open the page. From your own computer, use an SSH tunnel and open
-`http://localhost:3000`:
+Start it, then connect from your own computer through SSH and open `http://localhost:3000` there:
 
 ```bash
 ssh -L 3000:127.0.0.1:3000 you@server
 ```
 
-After creating the administrator, delete the two lines and run `docker compose up -d` again.
+Create the administrator account. Then delete the two lines from `.env` and run `docker compose up -d` again: now others can
+reach it.
+
+Docker opens its ports in front of `ufw`, so a `ufw` rule does not close them. On a server on the internet, limit who can
+reach ports 3000 and 443 in your provider's firewall, or keep the `127.0.0.1` lines and put
+[your own proxy](docs/ADMINISTRATION.md#behind-your-own-proxy) in front.
 
 ## Install without internet
 

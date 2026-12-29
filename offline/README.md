@@ -28,7 +28,12 @@ vi config.env                  # REGISTRY and, if needed, an account that may pu
 It pushes both images to your registry and runs them from there. Remove the password from `config.env` afterwards.
 
 **Then open `http://<server>:3000` right away** and choose **New installation**. Whoever opens the page first becomes the
-administrator, so do this before others can reach the server.
+administrator.
+
+**If others can already reach this server,** create a `.env` file with `APP_PORT=127.0.0.1:3000` and
+`HTTPS_PORT=127.0.0.1:443` before you install. Then only the server itself can open the page, for example through
+`ssh -L 3000:127.0.0.1:3000 you@server`. After creating the account, delete the two lines and run `docker compose up -d`. A
+`ufw` rule is not enough: Docker's ports bypass it.
 
 Next, set a backup password under **System settings → Backups**. Upgrades need it.
 

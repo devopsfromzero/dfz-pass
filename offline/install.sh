@@ -249,9 +249,14 @@ compose exec -T app node -e '
   die "The HTTPS proxy does not answer. The application itself runs. See: docker compose logs proxy"
 
 step "DFZ Pass $BUNDLE_VERSION is running"
-info "http://<this server>:$(compose port app 3000 | sed 's/.*://')"
+address="$(compose port app 3000 | head -n 1)"
+case "$address" in
+  127.0.0.1:*) info "http://$address (this server only, see .env)" ;;
+  *)           info "http://<this server>:${address##*:}" ;;
+esac
 if [ -z "$INSTALLED" ]; then
-  info "Open it now: whoever opens it first creates the administrator account."
+  info "Open it now: whoever opens it first creates the administrator account. A ufw firewall does not keep"
+  info "others out, Docker's ports bypass it; README.md shows how to start with this server only."
 fi
 if [ -n "$(value_of REGISTRY_PASSWORD "$CONFIG")" ]; then
   warn "$CONFIG still holds your registry password. Remove it; the installation does not need it any more."
