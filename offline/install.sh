@@ -185,7 +185,7 @@ if [ -n "$APP_CONTAINER" ] && [ "$(docker inspect --format '{{.Image}}' "$APP_CO
     Start it (docker start $APP_CONTAINER) and run this again, or use --no-backup if you already have one."
   elif out="$(compose exec -T app node cli/backup.mjs --bundle /backups 2>&1)"; then
     info "Backup made in the 'backups' volume (System settings > Backups lists it)."
-    info "Copy it off this server: docker compose cp app:/backups ./backups"
+    info "Copy it off this server: docker compose cp app:/backups/. ./backups"
   else
     printf '%s\n' "$out" | tail -n 3 >&2
     die "The backup failed, so nothing was upgraded.
