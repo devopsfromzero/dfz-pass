@@ -1,0 +1,41 @@
+# Pins a new DFZ Pass version here once its image is public. This repository asks the registry itself, so no
+# token of another repository is needed. The new version is started before it is committed: what is on main is
+# what people install.
+name: Pin new version
+
+on:
+  schedule:
+    - cron: "25 */6 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: pin
+
+jobs:
+  pin:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - name: Look for a newer release
+        id: pin
+        run: |
+          version=$(scripts/newest-release.sh)
+          scripts/set-version.sh "$version"
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+          git diff --quiet || echo "changed=true" >> "$GITHUB_OUTPUT"
+      - name: Start it
+        if: steps.pin.outputs.changed == 'true'
+        run: scripts/smoke-test.sh
+      - name: Commit
+        if: steps.pin.outputs.changed == 'true'
+        env:
+          VERSION: ${{ steps.pin.outputs.version }}
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -am "Pin DFZ Pass $VERSION"
+          git push origin HEAD:main

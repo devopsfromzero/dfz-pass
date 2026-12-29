@@ -1,0 +1,37 @@
+name: Validate
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  validate:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - name: Compose file
+        run: docker compose --profile checks config -q
+      - name: The application image is pinned to one released version
+        run: |
+          images=$(docker compose --profile checks config --images | sort -u)
+          echo "$images"
+          test "$(echo "$images" | grep -cE '^ghcr.io/devopsfromzero/dfz-pass:v[0-9]+\.[0-9]+\.[0-9]+$')" = 1
+          test "$(echo "$images" | wc -l)" = 2
+      - name: Caddyfile
+        run: |
+          image=$(docker compose config --images | grep caddy)
+          mkdir tls && echo x > tls/proxy-secret
+          openssl req -x509 -newkey rsa:2048 -nodes -days 1 -subj /CN=test -keyout tls/privkey.pem -out tls/fullchain.pem 2>/dev/null
+          chmod -R a+r tls
+          docker run --rm --network none -v "$PWD/docker/caddy:/etc/caddy:ro" -v "$PWD/tls:/etc/dfz-pass/tls:ro" "$image" \
+            caddy validate --config /etc/caddy/Caddyfile --adapter caddyfile
+      - name: Scripts
+        run: shellcheck -S warning offline/*.sh scripts/*.sh docker/caddy/*.sh
+      - name: Offline installer
+        run: bash offline/install-test.sh

@@ -1,0 +1,49 @@
+name: Bug report
+description: Something does not work
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        **Issues are public.** Remove passwords, host names, addresses and user names from text and screenshots.
+        Security problems go [here](https://github.com/devopsfromzero/dfz-pass/security/advisories/new) instead.
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened, and what did you expect?
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: DFZ Pass version
+      description: From `docker compose images`
+      placeholder: v0.1.0
+    validations:
+      required: true
+  - type: input
+    id: host
+    attributes:
+      label: Operating system, Docker and Compose version
+      placeholder: Ubuntu 24.04, Docker 29.1, Compose v5.0
+    validations:
+      required: true
+  - type: dropdown
+    id: install
+    attributes:
+      label: Installed how?
+      options: [Online, Offline bundle, Offline bundle through a registry]
+    validations:
+      required: true
+  - type: textarea
+    id: logs
+    attributes:
+      label: Logs
+      description: "`docker compose logs app proxy --tail 100`"
+      render: text

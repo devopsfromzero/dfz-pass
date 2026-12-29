@@ -1,0 +1,38 @@
+SCOPE OF THIS LICENSE
+=====================
+
+This license applies to the files in THIS repository — the deployment manifests
+(docker-compose.yml, the Caddy files), the scripts, the documentation,
+and the issue/workflow templates. These are the files you copy and edit in order
+to run DFZ Pass, so they are provided under the permissive terms below.
+
+It does NOT apply to the DFZ Pass application itself. The application is distributed
+as container images from ghcr.io/devopsfromzero; its source code is maintained
+privately and is not published. The images have their own terms (TERMS.md); nothing
+in this file grants any right in those
+images.
+
+In the text below, "the Software" means the files in this repository only.
+
+- - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+
+MIT License
+
+Copyright (c) 2026 devopsfromzero
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OF THE SOFTWARE.

@@ -1,0 +1,56 @@
+# Builds the offline bundles and publishes them as a release. Started by hand only:
+# Actions > Offline bundle > Run workflow. Do this after every pinned version, or the bundle stays behind.
+#
+# The file names carry no version, so .../releases/latest/download/dfz-pass-offline-amd64.tar.gz always works.
+name: Offline bundle
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: offline-bundle
+
+jobs:
+  build:
+    strategy:
+      matrix:
+        arch: [amd64, arm64]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - run: offline/build-bundle.sh --arch ${{ matrix.arch }} --out dist
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: ${{ matrix.arch }}
+          path: dist/*
+          compression-level: 0
+          if-no-files-found: error
+
+  # One job publishes both, so the newest release never lacks a file.
+  publish:
+    needs: build
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    permissions:
+      contents: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4
+        with:
+          path: dist
+          merge-multiple: true
+      - run: |
+          cd dist && sha256sum -c ./*.sha256 && cd ..
+          version=$(grep -oE 'dfz-pass:v[0-9.]+' docker-compose.yml | head -n 1 | sed 's/.*://')
+          if gh release view "$version" >/dev/null 2>&1; then
+            gh release upload "$version" dist/* --clobber
+          else
+            gh release create "$version" dist/* --target "$GITHUB_SHA" --latest --title "DFZ Pass $version" \
+              --notes "Offline bundles for servers without internet. How to install: [offline/README.md](https://github.com/$GITHUB_REPOSITORY/blob/main/offline/README.md). What changed: [CHANGELOG.md](https://github.com/$GITHUB_REPOSITORY/blob/main/CHANGELOG.md)."
+          fi

@@ -1,0 +1,8 @@
+.env
+config.env
+backups/
+dist/
+*.dfzbak
+*.local
+.DS_Store
+Thumbs.db
