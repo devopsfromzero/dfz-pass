@@ -15,6 +15,9 @@ their credentials encrypted, and shows each person only the projects they were g
 
 The interface is in English and Turkish.
 
+**Free to try.** Regular or production use needs our written permission for now; its terms are not decided yet. See the
+[terms](TERMS.md).
+
 ## Install in 5 minutes
 
 You need a server with [Docker Engine](https://docs.docker.com/engine/install/) and Docker Compose v2.20 or newer, and
@@ -38,9 +41,8 @@ docker compose ps
 
 **3. Create the administrator account, right away**
 
-Open `http://<server>:3000` (the page opens in Turkish; the button at the top switches to English). Choose **New
-installation** and pick a username and a password. There is no default
-password.
+Open `http://<server>:3000`, choose **New installation** and pick a username and a password. There is no default
+password. The page opens in English; the button at the top switches to Turkish.
 
 > **Do this before others can reach the server.** Until it is done, whoever opens the page first becomes the
 > administrator. To be safe, start with the ports open to the server itself only; see
@@ -226,5 +228,7 @@ Start with `docker compose ps` and `docker compose logs app --tail 50`.
 
 ## License
 
-The files in this repository are [MIT licensed](LICENSE). The DFZ Pass application comes as a container image under
-[its own terms](TERMS.md). It is self-hosted, not open source.
+The files in this repository are [MIT licensed](LICENSE).
+
+The DFZ Pass application comes as container images under [its own terms](TERMS.md): free to try, for people and
+organisations; regular or production use needs our written permission. It is self-hosted, not open source.

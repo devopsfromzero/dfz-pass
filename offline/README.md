@@ -3,6 +3,8 @@
 For servers with no internet connection. Everything is in this directory: the container images, the compose file, the proxy
 configuration and the installer. Nothing is downloaded during the install.
 
+DFZ Pass is free to try; regular or production use needs written permission. See `TERMS.md` in this directory.
+
 You need Docker Engine and Docker Compose v2.20 or newer on the server, about 1 GB of free disk, and the ports 3000 and 443.
 
 ## Install

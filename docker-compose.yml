@@ -9,7 +9,7 @@ name: dfz-pass
 
 services:
   app:
-    image: ${APP_IMAGE:-ghcr.io/devopsfromzero/dfz-pass:v0.1.0}
+    image: ${APP_IMAGE:-ghcr.io/devopsfromzero/dfz-pass:v1.0.0}
     init: true
     restart: unless-stopped
     environment:
@@ -75,7 +75,7 @@ services:
   # application. It has no access to the master key and opens no port.
   checker:
     profiles: ["checks"]
-    image: ${APP_IMAGE:-ghcr.io/devopsfromzero/dfz-pass:v0.1.0}
+    image: ${APP_IMAGE:-ghcr.io/devopsfromzero/dfz-pass:v1.0.0}
     init: true
     restart: unless-stopped
     command: ["node", "cli/checker.mjs"]
