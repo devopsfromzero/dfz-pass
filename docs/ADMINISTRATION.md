@@ -147,6 +147,9 @@ is a separate switch.
 ## How the containers are locked down
 
 - Every container runs as uid 1000, never as root, without Linux capabilities and with `no-new-privileges`.
+- The containers' file systems are read-only, and the images hold no shell and no tools. `docker compose exec app sh` therefore
+  does not work; the commands on this page do. To see the files in a volume:
+  `docker compose exec app node cli/files.mjs list /backups`.
 - The master key is mounted into the application only, not into the proxy or the checker.
 - Nothing connects to the internet: no telemetry, no update check, no online fonts. The application connects to the LDAP
   servers you enter, the checker to the ranges you allow.

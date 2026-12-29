@@ -17,21 +17,14 @@ jobs:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
       - name: Compose file
         run: docker compose --profile checks config -q
-      - name: The application image is pinned to one released version
+      - name: Both images are pinned to the same released version
         run: |
           images=$(docker compose --profile checks config --images | sort -u)
           echo "$images"
-          test "$(echo "$images" | grep -cE '^ghcr.io/devopsfromzero/dfz-pass:v[0-9]+\.[0-9]+\.[0-9]+$')" = 1
           test "$(echo "$images" | wc -l)" = 2
-      - name: Caddyfile
-        run: |
-          image=$(docker compose config --images | grep caddy)
-          mkdir tls && echo x > tls/proxy-secret
-          openssl req -x509 -newkey rsa:2048 -nodes -days 1 -subj /CN=test -keyout tls/privkey.pem -out tls/fullchain.pem 2>/dev/null
-          chmod -R a+r tls
-          docker run --rm --network none -v "$PWD/docker/caddy:/etc/caddy:ro" -v "$PWD/tls:/etc/dfz-pass/tls:ro" "$image" \
-            caddy validate --config /etc/caddy/Caddyfile --adapter caddyfile
+          test "$(echo "$images" | grep -cE '^ghcr.io/devopsfromzero/dfz-pass(-proxy)?:v[0-9]+\.[0-9]+\.[0-9]+$')" = 2
+          test "$(echo "$images" | sed 's/.*://' | sort -u | wc -l)" = 1
       - name: Scripts
-        run: shellcheck -S warning offline/*.sh scripts/*.sh docker/caddy/*.sh
+        run: shellcheck -S warning offline/*.sh scripts/*.sh
       - name: Offline installer
         run: bash offline/install-test.sh

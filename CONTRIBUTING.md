@@ -1,6 +1,6 @@
 # Contributing
 
-This repository holds what you need to install DFZ Pass: the compose file, the proxy configuration, the offline bundle and the
+This repository holds what you need to install DFZ Pass: the compose file, the offline bundle and the
 documentation. The application's source code is not public.
 
 **Welcome here:** bug reports about the application or the installation, ideas, and pull requests for the files in this

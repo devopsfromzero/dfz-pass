@@ -9,7 +9,8 @@ dc () { docker compose --env-file /dev/null "$@"; }
 trap 'dc down -v >/dev/null 2>&1' EXIT
 dc up -d --wait --wait-timeout 180 || { dc logs --tail 50; exit 1; }
 for url in http://127.0.0.1:13000 https://127.0.0.1:13443; do
-  got="$(curl -fsSkL "$url/" -o /dev/null -w '%{http_code} %{url_effective}')"
+  # Compose does not wait for the proxy, hence the retries.
+  got="$(curl -fsSkL --retry 15 --retry-delay 1 --retry-all-errors "$url/" -o /dev/null -w '%{http_code} %{url_effective}')"
   echo "$url -> $got"
   [ "$got" = "200 $url/setup" ]
 done

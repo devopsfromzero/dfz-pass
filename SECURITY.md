@@ -17,10 +17,10 @@ Only the newest release gets security fixes. [Upgrade](README.md#upgrade) to rec
 
 ## What is covered
 
-- The image `ghcr.io/devopsfromzero/dfz-pass`
-- The compose file, proxy configuration and scripts of this repository
+- The images `ghcr.io/devopsfromzero/dfz-pass` and `ghcr.io/devopsfromzero/dfz-pass-proxy`
+- The compose file and scripts of this repository
 
-Not covered: your own changes to these files, and Caddy itself, which has its
+Not covered: your own changes to these files, and flaws in Caddy itself, the program inside the proxy image, which has its
 [own security policy](https://github.com/caddyserver/caddy/security/policy).
 
 By design, someone with root on the server or access to its Docker can read the master key, and until the setup is finished

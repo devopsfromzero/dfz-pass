@@ -23,7 +23,10 @@ jobs:
       - name: Look for a newer release
         id: pin
         run: |
-          version=$(scripts/newest-release.sh)
+          # Both images carry the same version; take the newest one that both have.
+          app=$(scripts/newest-release.sh devopsfromzero/dfz-pass)
+          proxy=$(scripts/newest-release.sh devopsfromzero/dfz-pass-proxy)
+          version=$(printf '%s\n' "$app" "$proxy" | sort -V | head -n 1)
           scripts/set-version.sh "$version"
           echo "version=$version" >> "$GITHUB_OUTPUT"
           git diff --quiet || echo "changed=true" >> "$GITHUB_OUTPUT"

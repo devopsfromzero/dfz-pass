@@ -2,7 +2,7 @@ SCOPE OF THIS LICENSE
 =====================
 
 This license applies to the files in THIS repository — the deployment manifests
-(docker-compose.yml, the Caddy files), the scripts, the documentation,
+(docker-compose.yml), the scripts, the documentation,
 and the issue/workflow templates. These are the files you copy and edit in order
 to run DFZ Pass, so they are provided under the permissive terms below.
 

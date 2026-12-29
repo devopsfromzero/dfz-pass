@@ -1,7 +1,7 @@
 # DFZ Pass: offline install
 
-For servers with no internet connection. Everything is in this directory: the container images, the compose file, the proxy
-configuration and the installer. Nothing is downloaded during the install.
+For servers with no internet connection. Everything is in this directory: the container images, the compose file and
+the installer. Nothing is downloaded during the install.
 
 DFZ Pass is free to try; regular or production use needs written permission. See `TERMS.md` in this directory.
 
@@ -71,11 +71,11 @@ docker compose stop app checker
 cd .. && tar xzf <the previous bundle>.tar.gz && cd dfz-pass-offline-amd64
 ./install.sh --load-only
 docker compose run --rm --no-deps app node cli/restore.mjs /backups/<file>.dfzbak
-docker compose up -d --force-recreate
+docker compose up -d
 ```
 
-If you installed through your registry, first change the version at the end of the `APP_IMAGE` line in `.env` to the previous
-one.
+If you installed through your registry, first change the version at the end of the `APP_IMAGE` and `PROXY_IMAGE` lines in `.env` to
+the previous one.
 
 ## Options
 
@@ -98,6 +98,7 @@ Running `./install.sh` again is safe; it continues where it can.
 |---|---|
 | `no_recovery_key` during an upgrade | Set a backup password under **System settings → Backups**, then run it again |
 | `port is already allocated` | See [Other ports](#other-ports) |
+| `The HTTPS proxy does not answer` | The application runs, `https://` does not. `docker compose logs proxy` says why |
 | `docker login failed` with a certificate or HTTPS error | Docker does not trust your registry. Put its CA in `/etc/docker/certs.d/<registry>/ca.crt`, or for a plain-HTTP registry add it to `insecure-registries` in `/etc/docker/daemon.json` and restart Docker |
 | `The registry refused ...` | Usually the namespace does not exist yet, the account may not write to it, or the address lacks a port |
 | `This bundle is for amd64, this host is arm64` | Download the other bundle |

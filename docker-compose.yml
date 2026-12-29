@@ -17,39 +17,6 @@ services:
       # volume, apart from the data. Give either a file or the keyring itself, never both.
       DFZ_PASS_SECRET_KEYS_FILE: ${DFZ_PASS_SECRET_KEYS_FILE-/keys/secret-keys}
       DFZ_PASS_SECRET_KEYS: ${DFZ_PASS_SECRET_KEYS:-}
-      # Leave these alone: they are NOT how settings are changed. The application reads them at most once,
-      # at the first start of a new database, and never again. Use the Installation settings page.
-      API_ENABLED: ${API_ENABLED-}
-      API_ALLOW_PLAIN_HTTP: ${API_ALLOW_PLAIN_HTTP-}
-      SESSION_IDLE_MINUTES: ${SESSION_IDLE_MINUTES-}
-      SESSION_ABSOLUTE_HOURS: ${SESSION_ABSOLUTE_HOURS-}
-      VAULT_UNLOCK_MINUTES: ${VAULT_UNLOCK_MINUTES-}
-      CREDENTIAL_EXPIRY_WARN_DAYS: ${CREDENTIAL_EXPIRY_WARN_DAYS-}
-      PASSWORD_HISTORY_KEEP: ${PASSWORD_HISTORY_KEEP-}
-      PASSWORD_HISTORY_DAYS: ${PASSWORD_HISTORY_DAYS-}
-      TRASH_RETENTION_DAYS: ${TRASH_RETENTION_DAYS-}
-      DFZ_PASS_INSTANCE_LABEL: ${DFZ_PASS_INSTANCE_LABEL-}
-      DFZ_PASS_TLS_PROBE: ${DFZ_PASS_TLS_PROBE-}
-      DFZ_PASS_CHECKS_ENABLED: ${DFZ_PASS_CHECKS_ENABLED-}
-      DFZ_PASS_DISCOVERY_SCAN_ENABLED: ${DFZ_PASS_DISCOVERY_SCAN_ENABLED-}
-      DFZ_PASS_TRUST_PROXY: ${DFZ_PASS_TRUST_PROXY-}
-      DFZ_PASS_TRUSTED_PROXY_HOPS: ${DFZ_PASS_TRUSTED_PROXY_HOPS-}
-      DFZ_PASS_ALLOWED_ORIGINS: ${DFZ_PASS_ALLOWED_ORIGINS-}
-      DFZ_PASS_COOKIE_SECURE: ${DFZ_PASS_COOKIE_SECURE-}
-      API_REVEAL_ENABLED: ${API_REVEAL_ENABLED-}
-      DFZ_PASS_DB_CHECK_ENABLED: ${DFZ_PASS_DB_CHECK_ENABLED-}
-      DFZ_PASS_DB_CHECK_DAYS: ${DFZ_PASS_DB_CHECK_DAYS-}
-      DFZ_PASS_DB_FULL_CHECK_DAYS: ${DFZ_PASS_DB_FULL_CHECK_DAYS-}
-      DFZ_PASS_BACKUP_SCHEDULE: ${DFZ_PASS_BACKUP_SCHEDULE-}
-      DFZ_PASS_BACKUP_HOUR: ${DFZ_PASS_BACKUP_HOUR-}
-      DFZ_PASS_BACKUP_WEEKDAY: ${DFZ_PASS_BACKUP_WEEKDAY-}
-      DFZ_PASS_BACKUP_KEEP: ${DFZ_PASS_BACKUP_KEEP-}
-      DFZ_PASS_BACKUP_WARN_DAYS: ${DFZ_PASS_BACKUP_WARN_DAYS-}
-      LOG_LEVEL: ${LOG_LEVEL-}
-      DFZ_PASS_CHECK_ENVIRONMENT: ${DFZ_PASS_CHECK_ENVIRONMENT-}
-      DFZ_PASS_CHECK_SENTINEL: ${DFZ_PASS_CHECK_SENTINEL-}
-      DFZ_PASS_CHECK_CONCURRENCY: ${DFZ_PASS_CHECK_CONCURRENCY-}
-      DFZ_PASS_CHECK_ALLOWED_CIDRS: ${DFZ_PASS_CHECK_ALLOWED_CIDRS-}
     ports:
       - "${APP_PORT:-3000}:3000"
     volumes:
@@ -62,9 +29,11 @@ services:
       - backups:/backups
       # The HTTPS certificate and key uploaded in the application. Never part of a backup.
       - tls:/tls
-      # Optional: a folder with fullchain.pem + privkey.pem that is imported once, at the first start.
-      # Uploading the certificate in the application is the normal way.
-      - ${TLS_CERT_DIR:-tls-import}:/tls-import:ro
+    # Nothing in the container can be changed; it writes only to its volumes and to a small memory disk.
+    read_only: true
+    tmpfs:
+      - /tmp:rw,noexec,nosuid,nodev,size=64m,mode=1777
+    pids_limit: 256
     security_opt:
       - no-new-privileges:true
     cap_drop:
@@ -86,6 +55,11 @@ services:
     depends_on:
       app:
         condition: service_healthy
+    # Nothing in the container can be changed; it writes only to its volumes and to a small memory disk.
+    read_only: true
+    tmpfs:
+      - /tmp:rw,noexec,nosuid,nodev,size=64m,mode=1777
+    pids_limit: 256
     security_opt:
       - no-new-privileges:true
     cap_drop:
@@ -94,10 +68,10 @@ services:
     healthcheck:
       disable: true
 
-  # HTTPS in front of the application. Until you upload a certificate it serves a temporary self-signed one.
-  # It runs without root and without capabilities; the sysctl lets it bind 443 inside its own container only.
+  # HTTPS in front of the application (Caddy). Until you upload a certificate it serves a temporary self-signed
+  # one. It runs without root and without capabilities; the sysctl lets it bind 443 inside its own container only.
   proxy:
-    image: ${PROXY_IMAGE:-caddy:2.11.9-alpine}
+    image: ${PROXY_IMAGE:-ghcr.io/devopsfromzero/dfz-pass-proxy:v1.0.0}
     restart: unless-stopped
     depends_on:
       app:
@@ -105,22 +79,15 @@ services:
     user: "1000:1000"
     sysctls:
       net.ipv4.ip_unprivileged_port_start: 0
-    environment:
-      XDG_DATA_HOME: /tmp/caddy-data
-      XDG_CONFIG_HOME: /tmp/caddy-config
-    command: ["sh", "/etc/caddy/run.sh"]
     ports:
       - "${HTTPS_PORT:-443}:443"
     volumes:
-      - ./docker/caddy/Caddyfile:/etc/caddy/Caddyfile:ro
-      - ./docker/caddy/run.sh:/etc/caddy/run.sh:ro
       - tls:/etc/dfz-pass/tls:ro
-    healthcheck:
-      test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1:2019/config/"]
-      interval: 2s
-      timeout: 3s
-      retries: 30
-      start_period: 3s
+    # No health check: Caddy stops when it cannot serve, so "Up" is good and "Restarting" is not.
+    read_only: true
+    tmpfs:
+      - /tmp:rw,noexec,nosuid,nodev,size=16m,mode=1777
+    pids_limit: 256
     security_opt:
       - no-new-privileges:true
     cap_drop:
@@ -131,4 +98,3 @@ volumes:
   keys:
   backups:
   tls:
-  tls-import:

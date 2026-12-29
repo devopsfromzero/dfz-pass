@@ -37,7 +37,8 @@ docker compose up -d
 docker compose ps
 ```
 
-`app` and `proxy` should both say `healthy` within a minute.
+Within a minute `app` should say `healthy` and `proxy` should say `Up`. If `proxy` says `Restarting`, see
+[Troubleshooting](#troubleshooting).
 
 **3. Create the administrator account, right away**
 
@@ -182,7 +183,7 @@ sign in again. Settings for HTTPS and proxies go back to their defaults, so
 ```bash
 git pull
 docker compose pull
-docker compose up -d --force-recreate
+docker compose up -d
 ```
 
 The version is pinned in `docker-compose.yml`, so `git pull` is what moves you to a new one. Your data stays where it is
@@ -211,7 +212,7 @@ Start with `docker compose ps` and `docker compose logs app --tail 50`.
 | What you see | What to do |
 |---|---|
 | `port is already allocated` or `address already in use` | Another program uses 3000 or 443. Put `APP_PORT=3100` or `HTTPS_PORT=8443` in `.env`, then `docker compose up -d` |
-| `http://` works, `https://` does not answer | `docker compose ps proxy` and `docker compose logs proxy` |
+| `http://` works, `https://` does not answer, or `proxy` says `Restarting` | `docker compose logs proxy` says why |
 | The browser warns about the certificate | Normal until you [upload your own](#https) |
 | Nobody can sign in, or the page is refused, after changing an HTTPS or proxy setting | On the server: `docker compose exec app node cli/settings.mjs reset https-only cookie-secure own-proxy`, then open `http://<server>:3000` |
 | "Someone else is setting up this installation" and it is not you | `docker compose restart app`, then find out who can reach the server before you go on |

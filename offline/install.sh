@@ -63,7 +63,7 @@ value_of () {
 command -v docker >/dev/null 2>&1 || die "docker is not installed or not on PATH."
 docker info >/dev/null 2>&1 || die "Cannot reach the Docker daemon. Is it running, and may this user use it?"
 docker compose version >/dev/null 2>&1 || die "Docker Compose v2 ('docker compose') is not available."
-for f in VERSION docker-compose.yml docker/caddy/Caddyfile images/images.tar images/manifest.txt; do
+for f in VERSION docker-compose.yml images/images.tar images/manifest.txt; do
   [ -f "$f" ] || die "$f is missing: the bundle is incomplete. Extract it again."
 done
 BUNDLE_VERSION="$(value_of VERSION VERSION)"
@@ -146,7 +146,7 @@ if [ "$MODE" = load ]; then
   exit 0
 fi
 
-# ghcr.io/devopsfromzero/dfz-pass:v1 -> REGISTRY/dfz-pass:v1, caddy:2 -> REGISTRY/caddy:2
+# ghcr.io/devopsfromzero/dfz-pass:v1 -> REGISTRY/dfz-pass:v1, and the proxy likewise
 target_for () { printf '%s/%s' "$REGISTRY" "${1##*/}"; }
 
 if [ "$MODE" = registry ]; then
@@ -172,7 +172,7 @@ if [ "$MODE" = registry ]; then
 fi
 
 APP_IMAGE_REF="$(grep "^$APP_REPO:" images/manifest.txt)"
-PROXY_IMAGE_REF="$(grep -v "^$APP_REPO:" images/manifest.txt)"
+PROXY_IMAGE_REF="$(grep "^$APP_REPO-proxy:" images/manifest.txt)"
 WANT_ID="$(docker image inspect --format '{{.Id}}' "$APP_IMAGE_REF")"
 
 # ── backup before an upgrade ─────────────────────────────────────────────────
@@ -220,18 +220,33 @@ rm -f .env.new
 
 # ── start ────────────────────────────────────────────────────────────────────
 step "Starting"
-profile=() recreate=()
-# Compose does not notice a changed Caddyfile, only a changed compose file: on an upgrade everything starts anew.
-[ -z "$INSTALLED" ] || [ "$INSTALLED" = "$BUNDLE_VERSION" ] || recreate=(--force-recreate)
+profile=()
 [ -z "$(container_of checker)" ] || profile=(--profile checks)
 # --pull never: a missing image is an error here, not a reason to reach for the internet.
-compose ${profile[@]+"${profile[@]}"} up -d ${recreate[@]+"${recreate[@]}"} --no-build --pull never --wait --wait-timeout 300 ||
+compose ${profile[@]+"${profile[@]}"} up -d --no-build --pull never --wait --wait-timeout 300 ||
   die "Not everything started. Look at: docker compose ps    docker compose logs app proxy
     'port is already allocated' means another program uses the port: set APP_PORT or HTTPS_PORT in .env
     (.env.example shows how) and run this again."
 
-GOT_ID="$(docker inspect --format '{{.Image}}' "$(container_of app)")"
-[ "$GOT_ID" = "$WANT_ID" ] || die "The application runs, but not from this bundle's image. See: docker compose ps"
+running_from () { [ "$(docker inspect --format '{{.Image}}' "$(container_of "$1")")" = "$(docker image inspect --format '{{.Id}}' "$2")" ]; }
+running_from app "$APP_IMAGE_REF" && running_from proxy "$PROXY_IMAGE_REF" ||
+  die "The containers run, but not from this bundle's images. See: docker compose ps"
+
+# Compose calls a proxy that keeps crashing "started", so ask it. From inside the application's container, because
+# this host may have neither curl nor openssl.
+compose exec -T app node -e '
+  const end = Date.now() + 30000;
+  const again = () => (Date.now() < end ? setTimeout(ask, 1000) : process.exit(1));
+  const ask = () => require("node:https")
+    .get({ host: "proxy", path: "/api/health", rejectUnauthorized: false, timeout: 3000 }, (r) => {
+      r.resume();
+      if (r.statusCode === 200) process.exit(0);
+      again();
+    })
+    .on("timeout", function () { this.destroy(); })
+    .on("error", again);
+  ask();' ||
+  die "The HTTPS proxy does not answer. The application itself runs. See: docker compose logs proxy"
 
 step "DFZ Pass $BUNDLE_VERSION is running"
 info "http://<this server>:$(compose port app 3000 | sed 's/.*://')"

@@ -19,6 +19,7 @@ case "$*" in
   *"{{.State.Running}}"*) echo "${S_RUNNING:-true}" ;;
   "inspect --format {{.Image}}"*) if [ -f "$CALLS.up" ]; then echo "${S_AFTER:-new}"; else echo "${S_ID:-old}"; fi ;;
   "image inspect --format {{.Id}}"*) echo new ;;
+  "compose exec"*"node -e"*) [ -z "${S_PROXY_DEAD:-}" ] ;;
   "compose exec"*backup*) [ "${S_BACKUP:-ok}" = ok ] || { echo '{"code":"backup.no_recovery_key"}'; exit 1; } ;;
   "compose config") echo "name: dfz-pass" ;;
   "volume ls"*) [ -z "${S_VOLUME:-}" ] || echo dfz-pass_data ;;
@@ -36,9 +37,9 @@ chmod +x "$T/bin/docker" "$T/bin/uname"
 
 n=0 failed=0
 new () {      # a fresh bundle directory, version v1.1.0
-  D="$T/case$((n+1))"; mkdir -p "$D/images" "$D/docker/caddy"
-  cp "$SRC/offline/install.sh" "$D/"; : > "$D/docker-compose.yml"; : > "$D/docker/caddy/Caddyfile"; : > "$D/images/images.tar"
-  printf '%s:v1.1.0\ncaddy:2\n' "$APP" > "$D/images/manifest.txt"
+  D="$T/case$((n+1))"; mkdir -p "$D/images"
+  cp "$SRC/offline/install.sh" "$D/"; : > "$D/docker-compose.yml"; : > "$D/images/images.tar"
+  printf '%s:v1.1.0\n%s-proxy:v1.1.0\n' "$APP" "$APP" > "$D/images/manifest.txt"
   printf 'VERSION=v1.1.0\nARCH=amd64\n' > "$D/VERSION"
 }
 run () {      # run [VAR=value ...] -- [install.sh arguments]
@@ -65,21 +66,21 @@ check "  never pulls" called "--pull never"
 check "  no backup of an empty installation" bash -c "! grep -q backup.mjs '$D/calls'"
 rm "$D/calls.up"; run S_TAG=v1.0.0 --
 check "upgrade without flags stays local" ok
-check "  the proxy restarts too, for a changed Caddyfile" called "--force-recreate"
 check "  backup first" called "backup.mjs --bundle /backups"
 check "  nothing pushed" bash -c "! grep -q ^push '$D/calls'"
 
 new; printf 'APP_PORT=3100\n# mine\n' > "$D/.env"; printf 'REGISTRY=reg.test:5000/ns/\r\nREGISTRY_USERNAME=robot$x\r\nREGISTRY_PASSWORD=a$b #c\r\n' > "$D/config.env"; run --
 check "first install, registry" ok
 check "  application pushed" called "push reg.test:5000/ns/dfz-pass:v1.1.0"
-check "  proxy pushed" called "push reg.test:5000/ns/caddy:2"
+check "  proxy pushed" called "push reg.test:5000/ns/dfz-pass-proxy:v1.1.0"
 check "  password on stdin, taken literally" [ "$(cat "$D/calls.password")" = 'a$b #c' ]
 check "  password not in any argument" bash -c "! grep -qF 'a\$b' '$D/calls'"
 check "  password not in .env" bash -c "! grep -qF 'a\$b' '$D/.env'"
 check "  own .env lines kept" bash -c "head -n 2 '$D/.env' | cmp -s - <(printf 'APP_PORT=3100\n# mine\n')"
-rm "$D/config.env" "$D/calls.up"; printf 'VERSION=v1.2.0\nARCH=amd64\n' > "$D/VERSION"; printf '%s:v1.2.0\ncaddy:2\n' "$APP" > "$D/images/manifest.txt"
+rm "$D/config.env" "$D/calls.up"; printf 'VERSION=v1.2.0\nARCH=amd64\n' > "$D/VERSION"; printf '%s:v1.2.0\n%s-proxy:v1.2.0\n' "$APP" "$APP" > "$D/images/manifest.txt"
 run S_TAG=v1.1.0 --
 check "upgrade without config.env keeps the registry" ok
+check "  new proxy version in .env" grep -qx "PROXY_IMAGE=reg.test:5000/ns/dfz-pass-proxy:v1.2.0" "$D/.env"
 check "  new version in .env" grep -qx "APP_IMAGE=reg.test:5000/ns/dfz-pass:v1.2.0" "$D/.env"
 check "  exactly one block" [ "$(grep -c '^APP_IMAGE=' "$D/.env")" = 1 ]
 
@@ -105,6 +106,9 @@ new; run S_TAG=v1.0.0 S_CHECKER=1 -- --no-registry
 check "the checker is upgraded with it when it is in use" called "compose --profile checks up"
 new; run S_AFTER=old S_TAG=v1.0.0 -- --no-registry
 check "running from another image is reported as a failure" [ "$RC" != 0 ]
+new; run S_PROXY_DEAD=1 -- --no-registry
+check "a proxy that does not answer is reported as a failure" [ "$RC" != 0 ]
+check "  and named" said "HTTPS proxy does not answer"
 new; run S_ARCH=aarch64 -- --no-registry
 check "wrong architecture is refused" refused
 new; run S_PUSH_FAILS=1 REGISTRY=reg.test/ns --
