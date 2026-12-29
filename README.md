@@ -148,7 +148,7 @@ need two things to restore: **the file and its backup password**. If the passwor
 3. **Copy the backups to another machine.** They start out on the same disk as the data:
 
 ```bash
-docker compose cp app:/backups ./backups
+docker compose cp app:/backups/. ./backups
 ```
 
 The HTTPS certificate is not in a backup; keep your own copy of it.
