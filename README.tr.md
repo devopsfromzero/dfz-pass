@@ -254,5 +254,6 @@ sunucunuzda çalışır. Koşulların kısa özeti:
 - Veriniz sizindir; uygulama bize hiçbir şey göndermez.
 - Uygulama olduğu gibi, garantisiz sunulur. Güvenli çalıştırmak ve yedek almak sizin sorumluluğunuzdadır. Yasanın izin
   verdiği ölçüde, veri kaybı dahil zararlardan sorumlu değiliz.
+- Koşullara uymazsanız kullanım hakkınız sona erer ve image'ları silmeniz gerekir. Veriniz yine sizindir.
 
 Bu yalnız bir özettir; bağlayıcı olan [İngilizce metindir](TERMS.md).
