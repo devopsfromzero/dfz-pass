@@ -96,8 +96,16 @@ This is enough to use it:
 location / {
     proxy_pass http://<server>:3000;
     proxy_set_header Host $http_host;
+    client_max_body_size 12m;
 }
 ```
+
+- **nginx on the same server** already uses port 443. Give the bundled proxy another port that only the server itself can
+  reach: `HTTPS_PORT=127.0.0.1:8443` in `.env`, then `docker compose up -d`.
+- **nginx in a container:** `127.0.0.1` is that container, not the server. Write the server's address in `proxy_pass`.
+- **`client_max_body_size`:** without it nginx refuses files over 1 MB, and an import file can have 10 MB. To set up from a
+  larger backup file, open `http://<server>:3000` directly.
+- The certificate belongs in your proxy; you do not upload one to DFZ Pass.
 
 To record the real client addresses and to allow **HTTPS only**, switch on **Installation settings → Own proxy in front**.
 You get a key, once. Your proxy must send it and must replace anything the browser sent in these headers:
@@ -106,6 +114,7 @@ You get a key, once. Your proxy must send it and must replace anything the brows
 location / {
     proxy_pass http://<server>:3000;
     proxy_set_header Host $http_host;
+    client_max_body_size 12m;
     proxy_set_header X-DFZ-Pass-Proxy "<the key>";
     proxy_set_header X-Forwarded-For $remote_addr;
     proxy_set_header X-Forwarded-Proto $scheme;

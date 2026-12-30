@@ -99,8 +99,17 @@ Kullanmak için bu kadarı yeter:
 location / {
     proxy_pass http://<server>:3000;
     proxy_set_header Host $http_host;
+    client_max_body_size 12m;
 }
 ```
+
+- **nginx aynı sunucudaysa** 443 portunu zaten o kullanıyordur. Paketli proxy'ye yalnız sunucunun erişebileceği başka bir
+  port verin: `.env` dosyasına `HTTPS_PORT=127.0.0.1:8443` yazın, sonra `docker compose up -d` komutunu çalıştırın.
+- **nginx bir container'daysa** `127.0.0.1` sunucuyu değil, o container'ı gösterir. `proxy_pass` satırına sunucunun adresini
+  yazın.
+- **`client_max_body_size`:** bu satır olmazsa nginx 1 MB'tan büyük dosyaları reddeder; import dosyası ise 10 MB olabilir.
+  Daha büyük bir yedek dosyasından kurulum yapacaksanız doğrudan `http://<server>:3000` adresini açın.
+- Sertifika sizin proxy'nizde durur, DFZ Pass'e ayrıca yüklemezsiniz.
 
 Gerçek kullanıcı adreslerini kaydetmek ve **Yalnız HTTPS** ayarını açabilmek için **Kurulum ayarları → Kendi proxy'm var**
 ayarını açın. Uygulama size bir anahtar verir ve onu yalnız bir kez gösterir. Proxy'niz bu anahtarı göndermeli, aşağıdaki
@@ -110,6 +119,7 @@ başlıklarda tarayıcıdan gelen değerlerin de üzerine yazmalı:
 location / {
     proxy_pass http://<server>:3000;
     proxy_set_header Host $http_host;
+    client_max_body_size 12m;
     proxy_set_header X-DFZ-Pass-Proxy "<the key>";
     proxy_set_header X-Forwarded-For $remote_addr;
     proxy_set_header X-Forwarded-Proto $scheme;
