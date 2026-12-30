@@ -1,6 +1,6 @@
 # DFZ Pass: terms of use for the application
 
-> **DRAFT. Not reviewed by a lawyer and not yet in force.**
+These terms apply from version 1.0.0.
 
 These terms cover the DFZ Pass application: the container images `ghcr.io/devopsfromzero/dfz-pass` and
 `ghcr.io/devopsfromzero/dfz-pass-proxy`, and what is inside them. The files of this repository are covered by the
@@ -11,6 +11,7 @@ These terms cover the DFZ Pass application: the container images `ghcr.io/devops
    application never switches itself off.
 2. **Regular use needs our written permission.** That means relying on DFZ Pass in your daily work or in production, rather
    than finding out whether it suits you. The terms for regular use are not decided yet; we will publish them here.
+   To ask for permission, open an issue in this repository.
 3. **You may not**, unless the law gives you that right regardless of these terms:
    - pass the images on to others, publish, sell or rent them, or offer DFZ Pass to others as a service;
    - decompile, disassemble or otherwise reverse engineer the application, or take its source code out of it;
