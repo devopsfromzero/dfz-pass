@@ -9,7 +9,7 @@ name: dfz-pass
 
 services:
   app:
-    image: ${APP_IMAGE:-ghcr.io/devopsfromzero/dfz-pass:v1.0.1}
+    image: ${APP_IMAGE:-ghcr.io/devopsfromzero/dfz-pass:v1.0.2}
     init: true
     restart: unless-stopped
     environment:
@@ -44,7 +44,7 @@ services:
   # application. It has no access to the master key and opens no port.
   checker:
     profiles: ["checks"]
-    image: ${APP_IMAGE:-ghcr.io/devopsfromzero/dfz-pass:v1.0.1}
+    image: ${APP_IMAGE:-ghcr.io/devopsfromzero/dfz-pass:v1.0.2}
     init: true
     restart: unless-stopped
     command: ["node", "cli/checker.mjs"]
@@ -71,7 +71,7 @@ services:
   # HTTPS in front of the application (Caddy). Until you upload a certificate it serves a temporary self-signed
   # one. It runs without root and without capabilities; the sysctl lets it bind 443 inside its own container only.
   proxy:
-    image: ${PROXY_IMAGE:-ghcr.io/devopsfromzero/dfz-pass-proxy:v1.0.1}
+    image: ${PROXY_IMAGE:-ghcr.io/devopsfromzero/dfz-pass-proxy:v1.0.2}
     restart: unless-stopped
     depends_on:
       app:
