@@ -58,8 +58,8 @@ somewhere outside DFZ Pass. [Why this matters](#backup)
 
 **5. Add your first records**
 
-The dashboard's **Getting started** card leads you through it: create a project, add or import servers, add members. The
-[user guide](docs/USER-GUIDE.md) continues from there.
+On a new installation the dashboard shows the steps under **Set up your inventory**: create a project, add or import
+servers, add members. The [user guide](docs/USER-GUIDE.md) continues from there.
 
 ### First start on a server others can reach
 

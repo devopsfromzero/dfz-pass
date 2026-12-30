@@ -59,7 +59,8 @@ basın. Bu parolayı DFZ Pass'in dışında bir yerde saklayın. [Neden önemli?
 
 **5. İlk kayıtlarınızı ekleyin**
 
-Dashboard'daki **Başlarken** kartı size yol gösterir: proje oluşturun, sunucu ekleyin ya da import edin, üye ekleyin.
+Yeni kurulumda dashboard, adımları **Envanterinizi kurun** başlığı altında gösterir: proje oluşturun, sunucu ekleyin ya
+da import edin, üye ekleyin.
 Devamı [kullanım kılavuzunda](docs/USER-GUIDE.tr.md).
 
 ### Başkalarının erişebildiği bir sunucuda ilk açılış
