@@ -1,0 +1,17 @@
+name: Permission for regular use
+description: Ask to use DFZ Pass in daily work or in production
+title: "[Permission] "
+labels: [permission]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Trying DFZ Pass is free. Regular use needs our written permission; see the [terms](https://github.com/devopsfromzero/dfz-pass/blob/main/TERMS.md).
+        This issue is public: leave out anything your organisation does not want to share.
+  - type: textarea
+    id: use
+    attributes:
+      label: How do you want to use it?
+      description: For example the number of people and servers, and whether it is for an organisation or for yourself.
+    validations:
+      required: true
