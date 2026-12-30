@@ -1,3 +1,5 @@
+**English** | [Türkçe](README.tr.md)
+
 # DFZ Pass: offline install
 
 For servers with no internet connection. Everything is in this directory: the container images, the compose file and

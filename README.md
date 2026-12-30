@@ -1,3 +1,5 @@
+**English** | [Türkçe](README.tr.md)
+
 # DFZ Pass
 
 Your servers, URLs and their passwords in one place, on your own server.
@@ -129,7 +131,7 @@ Open **System settings → LDAP connection**. An Active Directory example:
 | Service account DN | `CN=svc-dfz-pass,OU=Service,DC=example,DC=test` (a read-only account) |
 | Base DN | `OU=People,DC=example,DC=test` |
 | User filter | `(&(objectCategory=person)(objectClass=user)(sAMAccountName={{username}})(!(userAccountControl:1.2.840.113556.1.4.803:=2)))` |
-| User name / full name / e-mail attribute | `sAMAccountName` / `displayName` / `mail` |
+| Username / Full name / Email attribute | `sAMAccountName` / `displayName` / `mail` |
 
 Use **Test connection**, then **Test and save**. If your directory's certificate comes from your organisation's own CA,
 add that CA first under **System settings → Trusted CAs**.
@@ -222,7 +224,7 @@ Start with `docker compose ps` and `docker compose logs app --tail 50`.
 | The browser warns about the certificate | Normal until you [upload your own](#https) |
 | The old certificate is still served a minute after the upload | `docker compose restart proxy` |
 | Nobody can sign in, or the page is refused, after changing an HTTPS or proxy setting | On the server: `docker compose exec app node cli/settings.mjs reset https-only cookie-secure own-proxy`, then open `http://<server>:3000` |
-| "Someone else is setting up this installation" and it is not you | `docker compose restart app`, then find out who can reach the server before you go on |
+| "The setup is in progress in another browser" and it is not yours | `docker compose restart app`, then find out who can reach the server before you go on |
 | LDAP: untrusted CA or incomplete chain | Add your root and intermediate CA under **Trusted CAs** |
 | The log says `missing_with_data` and the application stops | The key file is gone from the `keys` volume. [Restore a backup](#backup); do not delete the volumes |
 | Git Bash on Windows changes paths such as `/backups` | Run `export MSYS_NO_PATHCONV=1` first, or use PowerShell |

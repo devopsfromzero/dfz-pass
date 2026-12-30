@@ -17,6 +17,8 @@ bash offline/install-test.sh      # the offline installer's decisions
 ```
 
 - Do not change the services' environment, volumes or security options here alone; they belong to the image. Open an issue first.
+- When a document changes, update both languages together (`README.md` and `README.tr.md`, and so on);
+  `python3 scripts/check-docs.py` compares them.
 - Do not change the pinned version; that happens automatically when a release comes out.
 
 By taking part you agree to the [Code of Conduct](CODE_OF_CONDUCT.md).

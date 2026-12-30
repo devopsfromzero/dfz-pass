@@ -47,7 +47,7 @@ trap 'rm -rf "$STAGE"' EXIT
 DIR="$STAGE/$NAME"
 mkdir -p "$DIR/images" "$OUT"
 cp docker-compose.yml .env.example LICENSE TERMS.md "$DIR/"
-cp offline/install.sh offline/config.env.example offline/README.md "$DIR/"
+cp offline/install.sh offline/config.env.example offline/README.md offline/README.tr.md "$DIR/"
 chmod +x "$DIR/install.sh"
 printf '%s\n' "$IMAGES" > "$DIR/images/manifest.txt"
 printf 'VERSION=%s\nARCH=%s\nBUILT=%s\n' "$VERSION" "$ARCH" "$(date -u +%F)" > "$DIR/VERSION"

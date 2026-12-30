@@ -26,5 +26,7 @@ jobs:
           test "$(echo "$images" | sed 's/.*://' | sort -u | wc -l)" = 1
       - name: Scripts
         run: shellcheck -S warning offline/*.sh scripts/*.sh
+      - name: Documents in both languages
+        run: python3 scripts/check-docs.py
       - name: Offline installer
         run: bash offline/install-test.sh

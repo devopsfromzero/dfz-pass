@@ -1,3 +1,5 @@
+**English** | [Türkçe](ADMINISTRATION.tr.md)
+
 # Administration
 
 For the person who runs DFZ Pass. Start with the [README](../README.md); this page has the rest.
@@ -19,14 +21,14 @@ written to the audit log. The most asked for:
 
 | Setting | Default |
 |---|---|
-| Signed out after no activity | 60 minutes |
+| Sign-out when idle | 60 minutes |
 | Longest session | 12 hours |
 | Vault stays unlocked | 15 minutes |
-| Previous passwords kept per credential | 5, for 180 days |
-| Deleted records stay in the trash | 30 days |
-| Scheduled backups | off |
-| API | off |
-| Connection check and network discovery | off |
+| Previous passwords kept | 5 per credential, for 180 days |
+| Keep deleted items in the trash for | 30 days |
+| Scheduled backup | off |
+| REST API | off |
+| Connection check and Network discovery | off |
 
 A `.env` file is only for the host ports and for images from your own registry; see [.env.example](../.env.example).
 
