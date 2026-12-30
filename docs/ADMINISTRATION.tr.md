@@ -109,6 +109,10 @@ location / {
   yazın.
 - **`client_max_body_size`:** bu satır olmazsa nginx 1 MB'tan büyük dosyaları reddeder; import dosyası ise 10 MB olabilir.
   Daha büyük bir yedek dosyasından kurulum yapacaksanız doğrudan `http://<server>:3000` adresini açın.
+- **Aynı nginx'te başka siteler varsa:** nginx, IP adresiyle ya da bilinmeyen bir adla gelen istekleri ilk okuduğu siteye
+  verir. Yeni dosyaya, var olanlardan sonra gelecek bir ad verin; örneğin `default.conf` varken `dfz-pass.conf`.
+- **`proxy_pass` satırına container adı değil adres yazın:** ad yazarsanız DFZ Pass kapalıyken nginx açılamaz, öteki siteler de
+  onunla birlikte kapanır.
 - Sertifika sizin proxy'nizde durur, DFZ Pass'e ayrıca yüklemezsiniz.
 
 Gerçek kullanıcı adreslerini kaydetmek ve **Yalnız HTTPS** ayarını açabilmek için **Kurulum ayarları → Kendi proxy'm var**

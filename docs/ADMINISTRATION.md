@@ -105,6 +105,10 @@ location / {
 - **nginx in a container:** `127.0.0.1` is that container, not the server. Write the server's address in `proxy_pass`.
 - **`client_max_body_size`:** without it nginx refuses files over 1 MB, and an import file can have 10 MB. To set up from a
   larger backup file, open `http://<server>:3000` directly.
+- **Other sites in the same nginx:** nginx gives the bare IP address and unknown names to the first site it reads. Name the
+  new file so that it comes after the existing ones, for example `dfz-pass.conf` after `default.conf`.
+- **An address, not a container name, in `proxy_pass`:** with a name nginx does not start while DFZ Pass is down, and its other
+  sites go down with it.
 - The certificate belongs in your proxy; you do not upload one to DFZ Pass.
 
 To record the real client addresses and to allow **HTTPS only**, switch on **Installation settings → Own proxy in front**.
