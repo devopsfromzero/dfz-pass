@@ -41,10 +41,6 @@ if [ "$PULL" = true ]; then
     done
   done
 fi
-for img in $IMAGES; do
-  got="$(docker image inspect --platform "linux/$ARCH" --format '{{.Architecture}}' "$img")"
-  [ "$got" = "$ARCH" ] || { echo "$img is $got, not $ARCH" >&2; exit 1; }
-done
 
 STAGE="$(mktemp -d)"
 trap 'rm -rf "$STAGE"' EXIT
@@ -58,6 +54,16 @@ printf 'VERSION=%s\nARCH=%s\nBUILT=%s\n' "$VERSION" "$ARCH" "$(date -u +%F)" > "
 echo "==> Saving the images"
 # shellcheck disable=SC2086
 docker save --platform "linux/$ARCH" $IMAGES > "$DIR/images/images.tar"
+# Read from the file that ships, not from the local image store: `docker image inspect --platform` needs a newer
+# Docker than 28.0, and without it the answer is about whatever the store holds.
+entries="$(tar -xOf "$DIR/images/images.tar" manifest.json | tr -d '\n' | sed 's/},{/}\n{/g')"
+for img in $IMAGES; do
+  config="$(printf '%s\n' "$entries" | grep -F "\"$img\"" | grep -oE '"Config":"[^"]+"' | cut -d '"' -f 4 || true)"
+  [ -n "$config" ] || { echo "$img is not in images.tar" >&2; exit 1; }
+  got="$(tar -xOf "$DIR/images/images.tar" "$config" | grep -oE '"architecture": *"[^"]+"' | cut -d '"' -f 4 | sort -u || true)"
+  [ "$got" = "$ARCH" ] || { echo "$img in images.tar is ${got:-of unknown architecture}, not $ARCH" >&2; exit 1; }
+  echo "    $img: $got"
+done
 echo "==> Compressing"
 tar -C "$STAGE" -czf - "$NAME" > "$OUT/$NAME.tar.gz"
 ( cd "$OUT" && sha256sum "$NAME.tar.gz" | sed 's/ \*/  /' > "$NAME.tar.gz.sha256" )
